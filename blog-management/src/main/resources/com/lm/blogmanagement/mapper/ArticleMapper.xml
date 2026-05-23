@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lm.blogmanagement.mapper.ArticleMapper">
+    <update id="increaseViewCount">
+        update article
+        set view_count = view_count + 1
+        where id = #{id}
+    </update>
+    <update id="likeArticle">
+        update article
+        set like_count = like_count + 1
+        where id = #{id}
+    </update>
+
+
+    <select id="selectArticlePage" resultType="com.lm.blogmanagement.pojo.Article">
+        select distinct
+        a.id,
+        a.title,
+        a.content,
+        a.summary,
+        a.author_id,
+        a.status,
+        a.view_count,
+        a.like_count,
+        a.create_time,
+        a.update_time,
+        u.nickname as author_name,
+        c.name as category_name
+        from article a 
+        left join user u on a.author_id = u.id 
+        left join article_category ac on a.id = ac.article_id
+        left join category c on ac.category_id = c.id
+        <where>
+            and a.status = 1
+            <if test="title != null and title != ''">
+                and a.title like concat('%', #{title}, '%')
+            </if>
+            <if test="keyword != null and keyword != ''">
+                and (
+                a.title like concat('%', #{keyword}, '%')
+                or a.summary like concat('%', #{keyword}, '%')
+                or a.content like concat('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="authorId != null">
+                and a.author_id = #{authorId}
+            </if>
+            <if test="categoryId != null">
+                and ac.category_id = #{categoryId}
+            </if>
+            <if test="createTime != null and createTime != ''">
+                and DATE(a.create_time) = #{createTime}
+            </if>
+            <if test="updateTime != null and updateTime != ''">
+                and DATE(a.update_time) = #{updateTime}
+            </if>
+        </where>
+        order by a.create_time desc
+    </select>
+    <select id="getById" resultType="com.lm.blogmanagement.pojo.Article">
+        select a.id, a.title, a.content, a.summary, a.status, a.view_count, a.like_count, a.create_time, a.update_time, a.author_id as authorId, u.nickname as author_name
+        from article a left join user u on a.author_id = u.id where a.id = #{id}
+    </select>
+
+    <select id="getCategoryIdsByArticleId" resultType="java.lang.Integer">
+        select category_id from article_category where article_id = #{articleId}
+    </select>
+    <select id="hot" resultType="com.lm.blogmanagement.pojo.Article">
+        select a.id,a.title, a.content, a.summary, a.status, a.view_count, a.like_count, a.create_time, a.update_time, u.nickname as author_name
+        from article a left join user u on a.author_id = u.id where a.status = 1 order by a.view_count desc, a.like_count desc
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into article(title, content, summary, author_id, status, view_count, like_count, create_time, update_time)
+        values(#{title}, #{content}, #{summary}, #{authorId}, #{status}, 0, 0, now(), now())
+    </insert>
+
+    <update id="update">
+        update article
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="summary != null and summary != ''">summary = #{summary},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteArticleCategory">
+        delete from article_category where article_id = #{articleId}
+    </delete>
+
+    <insert id="insertArticleCategory">
+        insert into article_category(article_id, category_id) values(#{articleId}, #{categoryId})
+    </insert>
+
+    <delete id="delete">
+        delete from article where id = #{id}
+    </delete>
+</mapper>

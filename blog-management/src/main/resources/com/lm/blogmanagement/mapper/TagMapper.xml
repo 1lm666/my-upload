@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lm.blogmanagement.mapper.TagMapper">
+
+    <select id="list" resultType="com.lm.blogmanagement.pojo.Tag">
+        select * from tag order by update_time desc
+    </select>
+    <select id="listArticles" resultType="com.lm.blogmanagement.pojo.Article">
+        select a.*,u.nickname as authorname
+        from article a
+        inner join user u on a.author_id = u.id
+        inner join article_tag at on a.id = at.article_id
+        where at.tag_id = #{id} and a.status = 1
+    </select>
+
+    <select id="getTagIdsByArticleId" resultType="java.lang.Integer">
+        select tag_id from article_tag where article_id = #{articleId}
+    </select>
+
+    <delete id="deleteByArticleId">
+        delete from article_tag where article_id = #{articleId}
+    </delete>
+
+    <insert id="insertArticleTag">
+        insert into article_tag(article_id, tag_id) values(#{articleId}, #{tagId})
+    </insert>
+</mapper>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lm.blogmanagement.mapper.CommentMapper">
+    <insert id="add">
+        insert into comment(article_id,user_id,content,parent_id,create_time)
+        values(#{articleId},#{userId},#{content},#{parentId},#{createTime})
+    </insert>
+    <delete id="delete">
+        delete from comment where id = #{id}
+    </delete>
+
+
+    <select id="list" resultType="com.lm.blogmanagement.pojo.Comment">
+        select c.*, u.nickname as nickname from comment c
+        inner join user u on c.user_id = u.id
+        where c.article_id = #{articleid}
+        order by c.create_time asc
+    </select>
+    <select id="getById" resultType="com.lm.blogmanagement.pojo.Comment">
+        select * from comment where id = #{id}
+    </select>
+
+</mapper>
