@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: cook-ai
+  ai:
+    openai:
+      # 使用环境变量 DASHSCOPE_API_KEY 或默认占位符
+      api-key: ${DASHSCOPE_API_KEY:YOUR_DASHSCOPE_API_KEY}
+      base-url: https://dashscope.aliyuncs.com/compatible-mode
+      chat:
+        options:
+          model: deepseek-v4-pro
+          temperature: 0.6
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    database: ${REDIS_DB:1}
+
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
